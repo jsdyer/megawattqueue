@@ -101,6 +101,7 @@ class BuildTests(unittest.TestCase):
             "fragment": "<p>Example</p>",
         }.items():
             (folder / (name + ".html")).write_text(markup)
+        self.edit(id="example", url="/example/", source="https://github.com/someone/example")
         build(self.root)
         out = self.root / "dist" / "records"
         self.assertNotIn("tool-finder.js", (out / "index.html").read_text())

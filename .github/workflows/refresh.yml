@@ -1,0 +1,48 @@
+name: Archive public data
+on:
+  schedule:
+    - cron: '21 17 * * 2'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: collect-refresh.yml
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: python3 -m pip install -r requirements.txt
+      - name: Collect public source evidence
+        run: python3 scripts/refresh.py
+      - name: Validate archive and build
+        run: |
+          python3 -m unittest discover -s tests
+          node --test tests/*.test.mjs
+          python3 scripts/build.py
+      - name: Publish validated data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- web
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Archive validated data and record check"
+            git push origin HEAD:main
+            gh workflow run pages.yml --ref main
+          elif [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
+            gh workflow run pages.yml --ref main
+          fi

@@ -1,21 +1,31 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanLines } from '../web/model.mjs';
-test('trims, removes blanks and preserves first-seen order', () => {
-  assert.deepEqual(cleanLines('  Halifax\nLangley\nHalifax\n\nVancouver  '), {
-    text: 'Halifax\nLangley\nVancouver', count: 3, removed: 1,
-  });
+import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {bucket,calendar,csv,findProjects,ledger,milestones,mw} from '../web/model.mjs';
+const {months:books}=JSON.parse(readFileSync(new URL('../web/queue.json',import.meta.url)));
+const sample=books['2026-12'].projects;
+test('open IDs, cluster and DTS across all phases exclude terminal statuses',()=>{
+  assert.deepEqual(bucket(sample,'count'),{sum:65,vals:{Active:26,Cluster:9,'ISD Under Review':30}});
+  assert.equal(bucket(sample,'load').sum,27804.79);
+  assert.equal(mw({changes:[[1,null,'note']]}),null);
+  assert.equal(mw({changes:[[1,0,null]]}),0);
+  assert.equal(bucket(['Recently Cancelled','Recently Energized'].map(status=>({status})),'count').sum,0);
 });
-test('supports Windows and old Mac line endings', () => {
-  assert.equal(cleanLines('a\r\nb\ra').text, 'a\nb');
+test('Greenlight search finds the historical name and schedule changes appear once',()=>{
+  const result=findProjects(books,'2026-08','Greenlight P2936','','stage');
+  assert.equal(result.length,1);
+  assert.equal(mw(result[0]),970);
+  const events=milestones(ledger(books,'P3083'));
+  assert.ok(events.some(e=>e.month==='2026-09'&&e.p.changes.every(c=>/Under Review/i.test(c[2]))));
+  assert.equal(findProjects(books,null,'P3153','Recently Cancelled','id').length,1);
 });
-test('empty text and whitespace produce an empty result', () => {
-  assert.deepEqual(cleanLines(' \n\t'), { text: '', count: 0, removed: 0 });
+test('new project outside presets, missing edition and disappearance are distinct',()=>{
+  const p={...sample[0],id:'P99000',status:'Cluster 45',name:'  =X,"name"'};
+  const custom={'2026-12':{projects:[p],url:'a'},'2027-02':{projects:[]}};
+  assert.deepEqual(calendar(Object.keys(custom)),['2026-12','2027-01','2027-02']);
+  assert.equal(milestones(ledger(custom,p.id)).at(-1).p,undefined);
+  assert.deepEqual(findProjects(custom,null,'','Recently Cancelled','id'),[]);
+  const matches=findProjects(custom,null,p.id,'Cluster','id');
+  assert.equal(matches.length,1);
+  assert.ok(csv(matches,custom).includes(`"'  =X,""name"""`));
 });
-test('preserves case and Unicode', () => {
-  assert.equal(cleanLines('Québec\nquébec\n東京\nQuébec').text, 'Québec\nquébec\n東京');
-});
-test('treats markup as ordinary text', () => {
-  assert.equal(cleanLines('<script>alert(1)</script>\n<script>alert(1)</script>').text, '<script>alert(1)</script>');
-});
-test('rejects non-text input', () => { assert.throws(() => cleanLines(null), TypeError); });

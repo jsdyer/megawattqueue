@@ -1,0 +1,10 @@
+{
+  "first": "2024-11",
+  "list": "https://www.aeso.ca/grid/transmission-projects/connection-project-reporting/",
+  "large": "https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/",
+  "project_pairs": [["P2936", "P3083"], ["P2936", "P3151"], ["P3083", "P3152"], ["P3153", "P3154"]],
+  "check_recent": 3,
+  "backfill_limit": 80,
+  "minimum_list_rows": 75,
+  "phase_one_reference_mw": 1200
+}

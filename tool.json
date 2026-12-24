@@ -1,16 +1,28 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "megawattqueue",
+  "title": "Megawatt Queue",
+  "description": "Compare Alberta data centre power requests by month, project and stage. See which dates changed, which projects were cancelled and where load contracts were reported.",
+  "category": "explorers",
+  "tags": [
+    "Alberta",
+    "data centres",
+    "AI",
+    "energy",
+    "electricity",
+    "AESO",
+    "grid connections",
+    "megawatts",
+    "data centres under review",
+    "load contracts",
+    "cancellations"
+  ],
+  "icon": "server",
+  "url": "/megawattqueue/",
+  "source": "https://github.com/jsdyer/megawattqueue",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "AESO monthly connection lists track Alberta data load projects from November 2024. Separate Phase 1 allocation figures come from AESO’s Large Load Projects page."
   }
 }

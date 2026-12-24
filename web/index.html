@@ -1,40 +1,83 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="power">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
-  {{VISIT_COUNTER}}
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{{DESCRIPTION}}"><meta name="referrer" content="no-referrer">
+<title>Track Alberta data centre power requests and cancellations · CoolCode</title>
+<link rel="stylesheet" href="./style.css"><link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="preload" href="./body.woff2" as="font" type="font/woff2" crossorigin>
+<script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
-      </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
-  </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
-</body>
-</html>
+<a href="#main" class="skip">Skip to the chart</a>
+<header class="wrap">
+<nav><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="#projects">Project list</a><a href="#method">Sources</a></nav>
+<div class="mast"><div><p class="kicker">Alberta / Electricity connections</p>
+<h1>{{TITLE}}</h1><p class="intro">How far have Alberta’s data centre power requests progressed? Pick a month, then compare two projects.</p>{{COMMITMENTS}}</div>
+<svg viewBox="0 0 278 130" width="278" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2">
+<path d="M0 19Q60 86 136 17Q195 86 278 19M0 43Q60 113 136 43Q195 113 278 43" stroke="#35736c"/>
+<path d="M77 121 136 5 195 121M100 78H172L125 45H147L100 78ZM78 121 172 78M195 121 100 78" stroke="#c0fb86" stroke-width="3"/>
+<path d="M102 27H170L136 5ZM88 55H184L137 30Z" fill="#133b3c" stroke="#c0fb86"/>
+<path d="M0 121H278M16 121V84H53V121M226 121V84H262V121M15 96H53M16 108H53M226 96H262M226 108H262" stroke="#77d8cf"/></g>
+<path fill="#ffb25a" d="M142 78 121 101H134L130 119 152 94H139Z"/></svg></div>
+</header>
+<main class="wrap" id="main">
+<p id="loading" role="status">Reading the monthly editions…</p><noscript>Enable JavaScript to compare projects. The original sources appear below.</noscript>
+<div id="app" hidden>
+<section class="dashboard">
+<div class="row"><div class="switch" role="group" aria-label="Chart measure"><button id="count" aria-pressed="true">Projects</button><button id="load" aria-pressed="false">Megawatts</button></div>
+<label class="inline">Edition <select id="month"></select></label></div>
+<div class="stats" aria-live="polite"><div><strong id="aggregate"></strong><p id="caption"></p></div>
+<div><strong id="change"></strong><p id="baseline"></p></div></div>
+<div id="legend"></div>
+<div id="bars" role="group" aria-label="Monthly queue history. Choose a bar to read that edition."></div>
+<div class="axis"><span id="first"></span><span id="gap"></span><span id="last"></span></div>
+<div class="row date-controls"><button id="back" aria-label="Earlier edition">←</button><input type="range" id="cursor" min="0" aria-label="Connection list edition"><button id="next" aria-label="Later edition">→</button></div>
+<div class="row"><span id="definition"></span><a id="book">Original spreadsheet</a></div>
+</section>
+<aside class="note"><b>Try the turning point</b> <span id="contrast"></span><button id="turn">Compare editions</button></aside>
+<section id="compare">
+<div class="row"><div><p class="kicker">Two project histories</p><h2>When did the dates change?</h2></div><button id="share">Copy comparison link</button></div>
+<p id="copied" role="status"></p>
+<p class="lead">Follow project numbers across name changes. The strips use green for active, amber for dates under review, blue for cluster assessment, coral for cancellations and grey for missing records. Select any month to see the load steps and source row.</p>
+<div id="examples" class="row"></div>
+<div class="compare"><article><label>First project<select id="a"></select></label><div id="left"></div></article>
+<article><label>Second project<select id="b"></select></label><div id="right"></div></article></div>
+<div id="difference" aria-live="polite"></div>
+</section>
+<section class="allocation"><div class="row"><div><p class="kicker">Phase 1 / Separate contract record</p><h2 id="contracts"></h2></div><a id="allocation">AESO allocation</a></div>
+<div id="split"></div><div id="parties" class="row"></div><p id="allocationText"></p>
+<p>These contracts cover the initial large load allocation. Another phase with a similar name has its own project number. A load contract does not confirm that a centre is drawing power.</p>
+<details><summary>Follow the evidence outside the queue</summary>
+<p><b>Greenlight.</b> Alberta describes a 1 GW Meta data centre and a separate 932 MW generation project. Generation and requested grid load are different measures. <a href="https://majorprojects.alberta.ca/details/Meta-Data-Center/12183">Alberta Major Projects</a>.</p>
+<p><b>Keephills.</b> On February 27, 2026, TransAlta announced a development agreement in principle. It described an initial 230 MW power purchase arrangement subject to further agreements and approvals. <a href="https://transalta.com/newsroom/transalta-enters-memorandum-of-understanding-for-data-centre-development-at-keephills-site-with-potential-to-scale-up-to-1-gw">TransAlta announcement</a>.</p></details>
+</section>
+<section id="projects">
+<div class="row"><div><p class="kicker">Project finder</p><h2 id="finderTitle">Explore the queue</h2></div><button id="csv">Download results (CSV)</button></div>
+<div class="controls"><label>Search name, area or ID<input id="search" type="search" placeholder="Try Beacon or Calgary"></label>
+<label>Coverage<select id="scope"><option value="month">Selected month</option><option value="archive">All saved editions</option></select></label>
+<label>Reported status<select id="status"></select></label>
+<label>Sort by<select id="sort"><option value="largest">Largest MW first</option><option value="id">Project number</option><option value="stage">Highest stage first</option></select></label>
+</div>
+<div class="row"><p id="hits" role="status"></p><div class="row"><button id="cancel">Find cancellations</button><button id="clear">Reset filters</button></div></div>
+<div id="list"></div><button id="more">Show more</button>
+</section>
+</div>
+<!-- common-use-links -->
+<section class="methods" id="method"><p class="kicker">Sources &amp; methods</p><h2>How to read the figures</h2>
+<p id="coverage"></p>
+<p><a href="https://www.aeso.ca/grid/transmission-projects/connection-project-reporting/">AESO connection lists</a> · <a href="https://www.aeso.ca/assets/AESO-Connection-Project-List-Guide-v2.pdf">Column guide (PDF)</a> · <a href="https://www.aeso.ca/grid/connecting-to-the-grid/large-load-projects/">Large load projects</a> · <a href="./queue.json">Saved observations (JSON)</a></p>
+<details><summary>Which projects count?</summary>
+<p>The Alberta Electric System Operator (AESO) assigns a number to each accepted request. We follow each number whose MW Type includes “Data Load”, including mixed generation projects. A data load can serve other computing work besides AI. Multiple requests can refer to one site.</p>
+<p>The chart counts open records. Active means the request is proceeding. A cluster groups requests under assessment. ISD Under Review means the in-service date is under review. A project on hold is paused. Recently cancelled and recently energized records remain searchable outside the open totals. Each can stay listed for three months. A missing entry cannot establish completion or cancellation.</p>
+<p>Stage is AESO’s process step and can mean different things for different project types. Planning inclusion means AESO includes the project in its planning forecasts. Neither field is a construction percentage.</p></details>
+<details><summary>How are megawatts and dates calculated?</summary>
+<p>We add the numeric demand transmission service (DTS) contract changes for the energization steps of each request, once per ID and edition. Notes and empty amounts contribute no additional megawatts. The total measures requests, including possible alternatives and phased projects. It cannot forecast demand. Generation capacity (STS), existing connections and actual consumption are separate.</p>
+<p>In-service dates describe requested grid milestones. They can change, and do not establish a commercial opening date. Applications can predate the first saved listing. Month labels follow the workbook editions. The comparable Data Load label first appears in November 2024 in the archive we checked.</p></details>
+<details><summary>Editions, source rows and corrections</summary><p>Weekly checks look for new editions. We retain prior versions if a checked workbook changes. Each project card links to the Excel row in the selected edition. Archived figures and checksums appear in the JSON file.</p><div id="editions"></div></details>
+<p>Derived independently from public records of the Alberta Electric System Operator. Original materials © Alberta Electric System Operator. <a href="https://www.aeso.ca/legal/">AESO terms</a>. No affiliation or endorsement.</p>
+<p>Search text stays in this tab. Shared links include only project numbers, edition and measure. The site counter receives the tool ID. External links open the publisher’s site.</p>
+</section>
+<footer><p>Explore <a href="https://coolcode.ca/gridpulse/">Grid Pulse</a> · <a href="https://coolcode.ca/gridreceipt/">Grid Receipt</a> · <a href="https://coolcode.ca/projectimpact/">Project Impact</a></p><p>{{ISSUE_LINK}} · <a href="{{SOURCE_URL}}">Source code</a> · By Jeffrey Dyer</p></footer>
+</main>
+</body></html>
